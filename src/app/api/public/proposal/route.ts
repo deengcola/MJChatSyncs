@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+function limited(request: Request) {
+  const ip = (request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim()
+  const rl = checkRateLimit(`public-proposal:${ip}`, { limit: 30, windowMs: 60_000 })
+  return rl.success ? null : rateLimitResponse(rl)
+}
+
 let _admin: any = null
 function supabaseAdmin() {
   if (!_admin) {
@@ -16,22 +25,16 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
 
-  if (!id) {
-    return NextResponse.json({ error: 'Missing proposal ID' }, { status: 400 })
+  const rl = limited(request)
+  if (rl) return rl
+  if (!id || !UUID_RE.test(id)) {
+    return NextResponse.json({ error: 'Invalid proposal ID' }, { status: 400 })
   }
 
   try {
     const { data: proposal, error } = await supabaseAdmin()
       .from('proposal_requests')
-      .select(`
-        *,
-        contacts (
-          id,
-          name,
-          phone,
-          company
-        )
-      `)
+      .select('id, status, service_required, details, client_signature, signed_at, created_at, contacts ( name, company )')
       .eq('id', id)
       .maybeSingle()
 
@@ -51,8 +54,13 @@ export async function POST(request: Request) {
   try {
     const { id, signature } = await request.json()
 
+    const rl = limited(request)
+    if (rl) return rl
     if (!id || !signature) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 })
+    }
+    if (!UUID_RE.test(String(id)) || (signature != null && (typeof signature !== 'string' || signature.length > 200))) {
+      return NextResponse.json({ error: 'Invalid parameters' }, { status: 400 })
     }
 
     // Fetch the proposal to get details
@@ -65,6 +73,10 @@ export async function POST(request: Request) {
     if (fetchErr) throw fetchErr
     if (!proposal) {
       return NextResponse.json({ error: 'Proposal not found' }, { status: 404 })
+    }
+
+    if (proposal.signed_at || proposal.client_signature) {
+      return NextResponse.json({ error: 'Already signed' }, { status: 409 })
     }
 
     // Update status in proposal_requests

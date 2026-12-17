@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { safeEqual } from '@/lib/security/safe-compare'
 import { processDueSchedules, processPendingDelays } from '@/lib/workflows/scheduler'
 import { escalateOverdueApprovals } from '@/lib/workflows/approval'
 import { computeDailySnapshot, generateAndStoreInsights, detectAnomaliesAndAlert } from '@/lib/analytics/bi-engine'
@@ -10,8 +11,11 @@ import { supabaseAdmin } from '@/lib/automations/admin-client'
 export async function GET(request: Request) {
   // Validate cron secret to prevent unauthorized calls
   const authHeader = request.headers.get('authorization')
-  const cronSecret = process.env.CRON_SECRET
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  const cronSecret = process.env.CRON_SECRET || process.env.AUTOMATION_CRON_SECRET
+  if (!cronSecret) {
+    return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
+  }
+  if (!safeEqual(authHeader, `Bearer ${cronSecret}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

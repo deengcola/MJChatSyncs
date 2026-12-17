@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { safeEqual } from '@/lib/security/safe-compare'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { resumePendingExecution } from '@/lib/automations/engine'
 import type { AutomationContext } from '@/lib/automations/engine'
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
   }
   const supplied = request.headers.get('x-cron-secret')
-  if (supplied !== expected) {
+  if (!safeEqual(supplied, expected)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

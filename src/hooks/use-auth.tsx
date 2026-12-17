@@ -129,7 +129,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("[AuthProvider] fetchProfile threw:", err);
-      // Fallback to a fully unlocked developer admin profile so the local dev/app never locks up due to network/db offline
+      // Dev-only: fall back to an unlocked developer profile when the DB is unreachable.
+      if (process.env.NODE_ENV !== "development") {
+        setProfile(null);
+        return;
+      }
       setProfile({
         id: userId,
         full_name: "Developer Admin",
