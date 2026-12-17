@@ -11,7 +11,7 @@ export default function PrivacyPage() {
 
         <div className="space-y-6 text-sm text-slate-400 leading-relaxed">
           <p>
-            At MJChatSyncs, we prioritize the privacy and security of our users' data. This Privacy Policy describes how we collect, use, and share information when you use our platform, services, or website.
+            At MJChatSyncs, we prioritize the privacy and security of our users&apos; data. This Privacy Policy describes how we collect, use, and share information when you use our platform, services, or website.
           </p>
 
           <div className="space-y-3">
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
               <li>Process transactions and send related billing notifications.</li>
               <li>Route incoming and outgoing WhatsApp messages via the Meta Cloud API.</li>
               <li>Provide customer support and resolve technical issues.</li>
-              <li>Verify accounts and ensure compliance with Meta's developer policies.</li>
+              <li>Verify accounts and ensure compliance with Meta&apos;s developer policies.</li>
             </ul>
           </div>
 

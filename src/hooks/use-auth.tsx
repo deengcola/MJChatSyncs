@@ -75,11 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileLoading(true);
     try {
       // Try fetching with permissions, status, and last_login_at first
-      let { data, error } = await supabase
+      const profileRes = await supabase
         .from("profiles")
         .select("id, full_name, email, avatar_url, role, beta_features, permissions, status, last_login_at, availability, last_seen_at")
         .eq("user_id", userId)
         .maybeSingle();
+      let data = profileRes.data;
+      const error = profileRes.error;
 
       // If it fails (likely due to missing columns if migrations haven't run yet),
       // fallback to fetching without them and default everything safely.

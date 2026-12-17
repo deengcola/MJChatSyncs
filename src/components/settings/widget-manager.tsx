@@ -570,7 +570,7 @@ export function WidgetManager() {
                   <h5 className="font-bold text-slate-300 mb-1.5">WordPress Integration Tutorial:</h5>
                   <ol className="list-decimal list-inside space-y-1">
                     <li>Log in to your WordPress dashboard.</li>
-                    <li>Navigate to **Plugins &gt; Add New**, search for "WPCode" or "Insert Headers and Footers" and click **Install & Activate**.</li>
+                    <li>Navigate to **Plugins &gt; Add New**, search for &quot;WPCode&quot; or &quot;Insert Headers and Footers&quot; and click **Install & Activate**.</li>
                     <li>Navigate to **Code Snippets &gt; Header & Footer**.</li>
                     <li>Paste the copied **Generated Widget Code** directly into the **Footer** input block.</li>
                     <li>Click **Save Changes**. Your WhatsApp Support Chatbot goes live on all pages!</li>

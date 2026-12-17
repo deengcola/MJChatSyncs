@@ -297,7 +297,7 @@ export function IntegrationsPanel() {
                 <div>
                   <h3 className="font-semibold text-slate-200 text-lg">Custom API & Webhooks</h3>
                   <p className="text-sm text-slate-400 max-w-md">
-                    Don't see your tool here? Build your own custom integration using our REST API and real-time event webhooks.
+                    Don&apos;t see your tool here? Build your own custom integration using our REST API and real-time event webhooks.
                   </p>
                 </div>
               </div>

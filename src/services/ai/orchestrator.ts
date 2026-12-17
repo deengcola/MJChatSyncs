@@ -28,6 +28,8 @@ import { ClaudeProvider } from './providers/claude'
 // Configure Undici global dispatcher to disable connection timeout (unlimited)
 if (typeof window === 'undefined') {
   try {
+    // Server-only, conditional load: a static import would pull undici into client bundles.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Agent, setGlobalDispatcher } = require('undici');
     const agent = new Agent({
       connect: {

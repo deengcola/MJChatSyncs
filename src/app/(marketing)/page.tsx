@@ -493,7 +493,7 @@ export default function HomePage() {
               <span className="text-xs font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-full">Shared Inbox</span>
               <h4 className="text-2xl sm:text-3xl font-bold text-white">The Ultimate Shared Team Inbox</h4>
               <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-                Connect your team to a single WhatsApp number. Automatically assign incoming chats to agents, leave internal notes, tag conversations, and collaborate without stepping on each other's toes.
+                Connect your team to a single WhatsApp number. Automatically assign incoming chats to agents, leave internal notes, tag conversations, and collaborate without stepping on each other&apos;s toes.
               </p>
             </div>
             {/* Inbox Mockup */}
@@ -661,7 +661,7 @@ export default function HomePage() {
                 {/* Trigger Node */}
                 <div className="border border-blue-500/30 bg-blue-950/25 p-3 rounded-xl w-48 text-center space-y-1">
                   <span className="text-[9px] text-blue-400 uppercase font-semibold">Trigger</span>
-                  <p className="text-xs font-bold text-slate-200">Keyword: 'START'</p>
+                  <p className="text-xs font-bold text-slate-200">Keyword: &apos;START&apos;</p>
                 </div>
                 {/* Connector Line */}
                 <div className="w-0.5 h-6 bg-slate-800 relative">
@@ -837,7 +837,7 @@ export default function HomePage() {
               <span className="text-blue-500">WhatsApp Business API</span>
             </h3>
             <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-              We connect you directly to the official Meta Cloud API. No third-party relays, no message delays, and 100% compliance with WhatsApp's policies.
+              We connect you directly to the official Meta Cloud API. No third-party relays, no message delays, and 100% compliance with WhatsApp&apos;s policies.
             </p>
             <div className="pt-2">
               <Link
@@ -902,7 +902,7 @@ export default function HomePage() {
               className="border border-slate-900 bg-slate-900/10 p-6 rounded-2xl flex flex-col justify-between text-left hover:border-slate-850 transition-colors"
             >
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed italic">
-                "{t.quote}"
+                &quot;{t.quote}&quot;
               </p>
               <div className="mt-6 pt-4 border-t border-slate-900 flex items-center gap-3">
                 <div className="h-8 w-8 rounded-full bg-blue-600/20 text-blue-400 font-bold flex items-center justify-center text-xs">

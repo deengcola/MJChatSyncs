@@ -157,7 +157,7 @@ containing up to 3 shortcuts of the quick replies that are most relevant to the 
       options: activeModelName ? { model: activeModelName } : undefined,
     })
 
-    let rawContent = response.content.trim()
+    const rawContent = response.content.trim()
     let draft = rawContent
     let recommendedReplies: any[] = []
 

@@ -703,7 +703,7 @@ export function TeamManager() {
               Edit Team Credentials
             </DialogTitle>
             <DialogDescription className="text-slate-400">
-              Update {selectedMember?.email}'s profiles settings, override scopes, and task priorities.
+              Update {selectedMember?.email}&apos;s profiles settings, override scopes, and task priorities.
             </DialogDescription>
           </DialogHeader>
 
