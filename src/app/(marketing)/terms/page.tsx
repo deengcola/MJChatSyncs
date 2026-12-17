@@ -32,7 +32,7 @@ export default function TermsPage() {
               <li>Meta Developer Policies.</li>
             </ul>
             <p className="text-xs text-red-400">
-              Note: Any violation of Meta's policies leading to the suspension of your WhatsApp Business Account is your sole responsibility.
+              Note: Any violation of Meta&apos;s policies leading to the suspension of your WhatsApp Business Account is your sole responsibility.
             </p>
           </div>
 

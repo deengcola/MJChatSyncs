@@ -31,7 +31,7 @@ function parsePdfText(buffer: Buffer): string {
   for (const block of btBlocks) {
     const matches = block[0].matchAll(/\((.*?)\)/g)
     for (const match of matches) {
-      let chunk = match[1]
+      const chunk = match[1]
         // Decode octal escapes (e.g. \303\241)
         .replace(/\\([\d]{3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)))
         // Remove basic escape slashes

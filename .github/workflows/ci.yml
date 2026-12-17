@@ -68,6 +68,8 @@ jobs:
         with:
           name: next-build
           path: .next/
+          # .next is a dot-directory; upload-artifact@v4 skips hidden files by default.
+          include-hidden-files: true
           retention-days: 1
 
   e2e-tests:

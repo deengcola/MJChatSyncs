@@ -10,7 +10,10 @@ export async function POST(request: Request) {
   const signature = request.headers.get('x-razorpay-signature') ?? ''
 
   // Verify webhook signature
-  if (RAZORPAY_WEBHOOK_SECRET && !verifyWebhookSignature(body, signature, RAZORPAY_WEBHOOK_SECRET)) {
+  if (!RAZORPAY_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: 'Webhook not configured' }, { status: 503 })
+  }
+  if (!verifyWebhookSignature(body, signature, RAZORPAY_WEBHOOK_SECRET)) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }
 

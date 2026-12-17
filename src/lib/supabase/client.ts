@@ -19,7 +19,8 @@ export function createClient() {
         error.message?.includes('Failed to fetch') ||
         error.name === 'TypeError'
 
-      if (isFetchError) {
+      // Offline mock auth is a local-dev convenience only; never in production builds.
+      if (isFetchError && process.env.NODE_ENV === 'development') {
         const url =
           typeof input === 'string'
             ? input

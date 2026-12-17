@@ -11,7 +11,7 @@ export default function DataDeletionPage() {
 
         <div className="space-y-6 text-sm text-slate-400 leading-relaxed">
           <p>
-            MJChatSyncs respects your right to privacy and control over your personal data. In compliance with the General Data Protection Regulation (GDPR) and Meta's developer data policies, we provide a clear and easy way for users to request the permanent deletion of their data.
+            MJChatSyncs respects your right to privacy and control over your personal data. In compliance with the General Data Protection Regulation (GDPR) and Meta&apos;s developer data policies, we provide a clear and easy way for users to request the permanent deletion of their data.
           </p>
 
           <div className="space-y-3">
@@ -43,7 +43,7 @@ export default function DataDeletionPage() {
               <div>
                 <h4 className="text-xs font-bold text-slate-200">Method 2: Email Request</h4>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  Send an email to <span className="text-blue-500">support@mjchatsyncs.com</span> with the subject line "Data Deletion Request". Please send the email from the address associated with your MJChatSyncs account.
+                  Send an email to <span className="text-blue-500">support@mjchatsyncs.com</span> with the subject line &quot;Data Deletion Request&quot;. Please send the email from the address associated with your MJChatSyncs account.
                 </p>
               </div>
             </div>

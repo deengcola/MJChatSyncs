@@ -112,7 +112,7 @@ export default function LeadScoringPage() {
                 </td>
               </tr>
             ))}
-            {scores.length === 0 && !loading && <tr><td colSpan={7} className="py-12 text-center text-slate-600">No scored leads yet. Click "Score All" to start.</td></tr>}
+            {scores.length === 0 && !loading && <tr><td colSpan={7} className="py-12 text-center text-slate-600">No scored leads yet. Click &quot;Score All&quot; to start.</td></tr>}
           </tbody>
         </table>
       </div>

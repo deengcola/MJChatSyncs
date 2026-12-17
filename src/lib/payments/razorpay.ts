@@ -1,3 +1,4 @@
+import { safeEqual } from '@/lib/security/safe-compare'
 /**
  * Razorpay Payment Gateway Integration
  * Creates orders, verifies signatures, and manages refunds.
@@ -102,7 +103,7 @@ export function verifyRazorpaySignature(params: {
     .createHmac('sha256', RAZORPAY_KEY_SECRET)
     .update(body)
     .digest('hex')
-  return expected === signature
+  return safeEqual(expected, signature)
 }
 
 /**
@@ -113,7 +114,7 @@ export function verifyWebhookSignature(body: string, signature: string, secret: 
     .createHmac('sha256', secret)
     .update(body)
     .digest('hex')
-  return expected === signature
+  return safeEqual(expected, signature)
 }
 
 // ─────────────────────────────────────────────
