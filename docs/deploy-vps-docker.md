@@ -23,8 +23,9 @@ Business number sends and receives messages through it.
 
 ## 2. VPS
 
-Requirements: Ubuntu 22.04+ with 2 GB+ RAM, ports 80 and 443 open, and a DNS **A record**
-for `crm.yourdomain.com` pointing at the VPS IP.
+Requirements: Ubuntu 22.04+ with 2 GB+ RAM. With Caddy, ports 80/443 open and a DNS
+**A record** for `crm.yourdomain.com` pointing at the VPS IP. With a Cloudflare Tunnel,
+neither is needed; the tunnel creates the DNS record.
 
 ```bash
 curl -fsSL https://get.docker.com | sh
@@ -37,15 +38,28 @@ chmod 600 .env
 Fill in `.env`. Generate each secret with `openssl rand -hex 32` (`ENCRYPTION_KEY`,
 `AUTOMATION_CRON_SECRET`). `META_APP_SECRET` comes from step 3. Then:
 
-```bash
-docker compose up -d --build
-docker compose logs -f app   # Ctrl+C to stop following
-```
+Then pick how HTTPS reaches the app:
 
-Caddy obtains the HTTPS certificate automatically. Open `https://crm.yourdomain.com`
+- **Caddy (server has nothing on ports 80/443):**
+  ```bash
+  docker compose --profile caddy up -d --build
+  ```
+  Caddy gets the HTTPS certificate automatically.
+- **Existing reverse proxy or Cloudflare Tunnel (ports 80/443 already in use):**
+  ```bash
+  docker compose up -d --build
+  ```
+  The app listens on `127.0.0.1:${APP_PORT}` (default 3100) only. For a Cloudflare Tunnel,
+  add an ingress rule above the catch-all and restart `cloudflared`:
+  ```yaml
+  - hostname: crm.yourdomain.com
+    service: http://localhost:3100
+  ```
+
+Follow the logs with `docker compose logs -f app` (Ctrl+C to stop). Open `https://crm.yourdomain.com`
 and sign up; the first account is your admin.
 
-Update later with `git pull && docker compose up -d --build`.
+Update later with `git pull && docker compose up -d --build` (add `--profile caddy` if you use it).
 
 ## 3. Meta app
 

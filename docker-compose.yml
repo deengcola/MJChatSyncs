@@ -1,6 +1,9 @@
-# Production stack for a single VPS: the app plus Caddy for automatic HTTPS.
+# Production stack for a single VPS.
 # Usage: copy .env.production.example to .env, fill it in, then
-#   docker compose up -d --build
+#   docker compose up -d --build                    # app + cron on 127.0.0.1:${APP_PORT}
+#   docker compose --profile caddy up -d --build    # also run Caddy on 80/443 for HTTPS
+# Behind a reverse proxy or Cloudflare Tunnel, skip the caddy profile and point
+# the proxy/tunnel at http://127.0.0.1:${APP_PORT} (default 3100).
 services:
   app:
     build:
@@ -17,14 +20,16 @@ services:
       PORT: 3000
       HOSTNAME: 0.0.0.0
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
-    expose:
-      - "3000"
+    ports:
+      # Loopback only: reachable from the host's proxy/tunnel, not the internet.
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
   caddy:
     image: caddy:2-alpine
+    profiles: [caddy]
     restart: unless-stopped
     depends_on: [app]
     ports:
