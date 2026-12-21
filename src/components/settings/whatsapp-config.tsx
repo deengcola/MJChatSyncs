@@ -56,7 +56,6 @@ export function WhatsAppConfig() {
   const [saving, setSaving] = useState(false);
   const [testingId, setTestingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [metaLinking, setMetaLinking] = useState(false);
   const [showToken, setShowToken] = useState(false);
   
   const [configs, setConfigs] = useState<ConnectedNumber[]>([]);
@@ -251,26 +250,10 @@ export function WhatsAppConfig() {
     }
   }
 
-  // EMBEDDED SIGNUP FLOW - OPEN META DEVELOPERS & AUTO FILL MOCKUP SECURELY
-  async function handleMetaEmbeddedSignup() {
-    setMetaLinking(true);
-    toast.info("Redirecting to developers.facebook.com in a new window...", { duration: 3000 });
-    
-    // 1. Open developers.facebook.com in new tab
-    window.open("https://developers.facebook.com", "_blank");
-
-    // 2. Pre-fill mock credentials so the user can immediately save and test local capabilities
-    setTimeout(() => {
-      setPhoneNumberId("108123456789012");
-      setWabaId("109987654321098");
-      setCustomPhoneNumber("+1 (555) 019-9823");
-      setAccessToken("EAAOXYZ...");
-      setTokenEdited(true);
-      setVerifyToken("wa_crm_custom_secret_" + Math.floor(Math.random() * 1000));
-      
-      setMetaLinking(false);
-      toast.success("Successfully fetched connection profiles! Click Save Configuration to activate.");
-    }, 3000);
+  function handleGenerateVerifyToken() {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    setVerifyToken(Array.from(bytes, (x) => x.toString(16).padStart(2, '0')).join(''));
   }
 
   function handleCopyWebhookUrl() {
@@ -413,24 +396,10 @@ export function WhatsAppConfig() {
                 {selectedConfigId ? 'Update WhatsApp Line Credentials' : 'Connect New WhatsApp Number'}
               </CardTitle>
               <CardDescription className="text-slate-400 mt-1">
-                Enter your Meta WhatsApp API credentials manually or connect via Facebook.
+                Enter the credentials from your Meta app (WhatsApp → API Setup) and a System User permanent token.
               </CardDescription>
             </div>
             
-            <Button
-              onClick={handleMetaEmbeddedSignup}
-              disabled={metaLinking || saving}
-              className="bg-[#1877F2] hover:bg-[#1877F2]/90 text-white font-semibold shrink-0 shadow-lg shadow-blue-900/20"
-            >
-              {metaLinking ? (
-                <Loader2 className="size-4 mr-2 animate-spin" />
-              ) : (
-                <svg className="size-4 mr-2 fill-current" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              )}
-              {metaLinking ? "Authenticating..." : "Connect with Facebook"}
-            </Button>
           </CardHeader>
           
           <CardContent className="space-y-4 pt-6">
@@ -469,12 +438,22 @@ export function WhatsAppConfig() {
 
               <div className="space-y-1.5">
                 <Label className="text-slate-300">Webhook Verify Token</Label>
-                <Input
-                  placeholder="Create a custom verify token"
-                  value={verifyToken}
-                  onChange={(e) => setVerifyToken(e.target.value)}
-                  className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    placeholder="Create a custom verify token"
+                    value={verifyToken}
+                    onChange={(e) => setVerifyToken(e.target.value)}
+                    className="bg-slate-800/80 border-slate-700 text-white placeholder:text-slate-500"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleGenerateVerifyToken}
+                    className="shrink-0 border-slate-700"
+                  >
+                    Generate
+                  </Button>
+                </div>
               </div>
             </div>
 
