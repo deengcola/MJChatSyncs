@@ -29,6 +29,27 @@ CREATE TABLE IF NOT EXISTS public.lead_scores (
   UNIQUE(user_id, contact_id)
 );
 
+
+-- lead_scores may already exist from 020 with a different shape;
+-- add the columns this migration and the scoring engine use.
+ALTER TABLE public.lead_scores
+  ADD COLUMN IF NOT EXISTS contact_id UUID REFERENCES public.contacts(id) ON DELETE CASCADE,
+  ADD COLUMN IF NOT EXISTS lead_id UUID,
+  ADD COLUMN IF NOT EXISTS total_score INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS demographic_score INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS behavioral_score INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS engagement_score INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS fit_score INTEGER DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS score_grade TEXT DEFAULT 'C' CHECK (score_grade IN ('A+','A','B','C','D','F')),
+  ADD COLUMN IF NOT EXISTS is_mql BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS is_sql BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS conversion_probability NUMERIC(5,2) DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS predicted_deal_value NUMERIC(12,2),
+  ADD COLUMN IF NOT EXISTS predicted_close_date DATE,
+  ADD COLUMN IF NOT EXISTS last_scored_at TIMESTAMPTZ DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS score_history JSONB DEFAULT '[]',
+  ADD COLUMN IF NOT EXISTS ai_insights TEXT;
+
 -- ─── Behavioral Signals ──────────────────────────────────────
 
 CREATE TYPE signal_type AS ENUM (
