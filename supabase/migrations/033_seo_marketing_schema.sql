@@ -149,6 +149,7 @@ ALTER TABLE seo_audits ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['seo_projects','seo_keywords','seo_rank_history','seo_backlinks','seo_content_plan','seo_audits'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user_policy" ON %s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;

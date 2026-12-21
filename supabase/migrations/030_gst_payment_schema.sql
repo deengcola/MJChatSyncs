@@ -274,11 +274,13 @@ DO $$ DECLARE
   tbl text;
 BEGIN
   FOREACH tbl IN ARRAY ARRAY['gst_config','gst_tax_slabs','gst_invoices','payments','gst_tax_ledger','gst_returns','user_subscriptions'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user_policy" ON %s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 
-CREATE POLICY IF NOT EXISTS "gst_invoice_items_user_policy" ON gst_invoice_items
+DROP POLICY IF EXISTS "gst_invoice_items_user_policy" ON gst_invoice_items;
+CREATE POLICY "gst_invoice_items_user_policy" ON gst_invoice_items
   FOR ALL USING (user_id = auth.uid());
 
 -- ─── Default GST Slabs ───────────────────────────────────

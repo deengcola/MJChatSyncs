@@ -145,13 +145,17 @@ ALTER TABLE saas_billing ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tenant_audit_log ENABLE ROW LEVEL SECURITY;
 
 -- Tenants visible to owner + members
-CREATE POLICY IF NOT EXISTS "tenants_owner_policy" ON tenants FOR ALL USING (owner_id = auth.uid());
-CREATE POLICY IF NOT EXISTS "tenant_members_user_policy" ON tenant_members FOR ALL USING (user_id = auth.uid());
-CREATE POLICY IF NOT EXISTS "tenant_feature_overrides_member_policy" ON tenant_feature_overrides
+DROP POLICY IF EXISTS "tenants_owner_policy" ON tenants;
+CREATE POLICY "tenants_owner_policy" ON tenants FOR ALL USING (owner_id = auth.uid());
+DROP POLICY IF EXISTS "tenant_members_user_policy" ON tenant_members;
+CREATE POLICY "tenant_members_user_policy" ON tenant_members FOR ALL USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "tenant_feature_overrides_member_policy" ON tenant_feature_overrides;
+CREATE POLICY "tenant_feature_overrides_member_policy" ON tenant_feature_overrides
   FOR SELECT USING (
     tenant_id IN (SELECT tenant_id FROM tenant_members WHERE user_id = auth.uid())
   );
-CREATE POLICY IF NOT EXISTS "usage_quotas_member_policy" ON usage_quotas
+DROP POLICY IF EXISTS "usage_quotas_member_policy" ON usage_quotas;
+CREATE POLICY "usage_quotas_member_policy" ON usage_quotas
   FOR SELECT USING (
     tenant_id IN (SELECT tenant_id FROM tenant_members WHERE user_id = auth.uid())
   );

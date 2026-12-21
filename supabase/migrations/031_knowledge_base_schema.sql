@@ -170,11 +170,13 @@ ALTER TABLE knowledge_search_logs ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['knowledge_categories','knowledge_articles','contact_memories','conversation_summaries','ai_sessions','knowledge_search_logs'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user_policy" ON %s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 
-CREATE POLICY IF NOT EXISTS "kb_article_versions_policy" ON knowledge_article_versions FOR ALL USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "kb_article_versions_policy" ON knowledge_article_versions;
+CREATE POLICY "kb_article_versions_policy" ON knowledge_article_versions FOR ALL USING (user_id = auth.uid());
 
 -- ─── Default Categories ──────────────────────────────────
 

@@ -96,7 +96,8 @@ ALTER TABLE public.conversion_predictions ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['lead_scores','lead_signals','scoring_rules','conversion_predictions'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 

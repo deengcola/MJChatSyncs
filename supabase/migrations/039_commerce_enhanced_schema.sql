@@ -152,6 +152,7 @@ ALTER TABLE public.commerce_carts ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['product_categories','whatsapp_catalogs','commerce_orders','commerce_order_items','commerce_carts'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
