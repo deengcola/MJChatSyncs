@@ -13,13 +13,18 @@ export class ConversationRepository extends SupabaseRepository<Conversation> {
       .select('*')
       .eq('user_id', userId)
       .eq('contact_id', contactId)
+      .order('created_at', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
-    if (error && error.code !== 'PGRST116') {
+    // limit(1) means maybeSingle() can no longer fail on "multiple rows"
+    // (PGRST116), which used to be swallowed and create yet another
+    // conversation. Any error now is a real one.
+    if (error) {
       console.error(`[ConversationRepository] findByContact failed:`, error);
       throw error;
     }
-    return data as Conversation || null;
+    return (data as Conversation) || null;
   }
 
   async findByIds(conversationIds: string[]): Promise<any[]> {
