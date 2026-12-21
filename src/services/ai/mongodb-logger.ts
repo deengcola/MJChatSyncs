@@ -40,7 +40,17 @@ export interface SentimentAnalysisLogArgs {
   wantsHuman: boolean;
 }
 
+/**
+ * MongoDB is optional (Supabase-only deployments leave MONGODB_URI unset).
+ * Without it these audit logs are skipped silently instead of throwing and
+ * spamming the log on every webhook. They never throw either way.
+ */
+export function isMongoLoggingEnabled(): boolean {
+  return Boolean(process.env.MONGODB_URI);
+}
+
 export async function logWebhook(args: WebhookLogArgs): Promise<void> {
+  if (!isMongoLoggingEnabled()) return;
   try {
     await aiDataRepo.logWebhook(args);
   } catch (err) {
@@ -49,6 +59,7 @@ export async function logWebhook(args: WebhookLogArgs): Promise<void> {
 }
 
 export async function logAutomation(args: AutomationLogArgs): Promise<void> {
+  if (!isMongoLoggingEnabled()) return;
   try {
     await aiDataRepo.logAutomation(args);
   } catch (err) {
@@ -57,6 +68,7 @@ export async function logAutomation(args: AutomationLogArgs): Promise<void> {
 }
 
 export async function logPrompt(args: PromptLogArgs): Promise<void> {
+  if (!isMongoLoggingEnabled()) return;
   try {
     await aiDataRepo.logPrompt(args);
   } catch (err) {
@@ -65,6 +77,7 @@ export async function logPrompt(args: PromptLogArgs): Promise<void> {
 }
 
 export async function logSentimentAnalysis(args: SentimentAnalysisLogArgs): Promise<void> {
+  if (!isMongoLoggingEnabled()) return;
   try {
     await aiDataRepo.logSentimentAnalysis(args);
   } catch (err) {

@@ -9,6 +9,7 @@ import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchAIReply } from '@/services/ai/engine'
 import { logWebhook } from '@/services/ai/mongodb-logger'
+import type { SyncLeadResult } from '@/repositories/business/sync.repository'
 
 // Lazy-initialized to avoid build-time crash when env vars are missing
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,13 +220,14 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
         continue
       }
 
-      // Log the incoming webhook to MongoDB Atlas
+      // Optional audit log to MongoDB; a no-op when MONGODB_URI is unset.
+      // Never awaited and never allowed to throw into message processing.
       void logWebhook({
         organizationId: config.user_id,
         direction: 'inbound',
         payload: value,
         status: 'received',
-      }).catch((err) => console.warn('[webhook] logWebhook failed:', err))
+      }).catch(() => {})
 
       const decryptedAccessToken = decrypt(config.access_token)
 
@@ -464,7 +466,7 @@ async function processMessage(
   accessToken: string
 ) {
   const senderPhone = normalizePhone(message.from)
-  const contactName = contact.profile.name
+  const contactName = contact?.profile?.name ?? ''
 
   // Find or create contact
   const contactOutcome = await findOrCreateContact(
@@ -809,27 +811,13 @@ async function parseMessageContent(
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ContactRow = any
-
-interface ContactOutcome {
-  contact: ContactRow
-  /** True when this call created the row; drives new_contact_created
-   *  automation dispatch in processMessage. */
-  wasCreated: boolean
-}
-
 async function findOrCreateContact(
   organizationId: string,
   phone: string,
   name: string
-): Promise<ContactOutcome | null> {
+): Promise<SyncLeadResult | null> {
   try {
-    const outcome = await syncRepo.syncLead(organizationId, { phone, name })
-    return {
-      contact: outcome.contact,
-      wasCreated: outcome.wasCreated,
-    }
+    return await syncRepo.syncLead(organizationId, { phone, name })
   } catch (err) {
     console.error('Error syncing contact:', err)
     return null

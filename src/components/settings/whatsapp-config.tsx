@@ -24,6 +24,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { MASKED_TOKEN } from '@/lib/whatsapp/masked-token';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
@@ -33,7 +34,6 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 
-const MASKED_TOKEN = '••••••••••••••••';
 
 interface ConnectedNumber {
   id: string;
@@ -151,14 +151,11 @@ export function WhatsAppConfig() {
         payload.id = selectedConfigId;
       }
 
+      // Only send a token the user actually typed. When editing without one,
+      // the server keeps the stored token and re-verifies with it.
       if (tokenEdited && accessToken !== MASKED_TOKEN && accessToken.trim()) {
         payload.access_token = accessToken.trim();
-      } else if (selectedConfigId) {
-        // If editing but didn't enter a new token, alert user that token re-validation is required
-        toast.error('Please re-enter the Access Token to save changes');
-        setSaving(false);
-        return;
-      } else {
+      } else if (!selectedConfigId) {
         payload.access_token = accessToken.trim();
       }
 

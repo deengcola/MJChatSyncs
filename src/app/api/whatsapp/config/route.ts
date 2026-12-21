@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { verifyPhoneNumber } from '@/lib/whatsapp/meta-api'
-import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
+import { decrypt } from '@/lib/whatsapp/encryption'
+import { resolveAccessToken, resolveVerifyToken, TokenInputError } from '@/lib/whatsapp/config-secrets'
 
 /**
  * GET /api/whatsapp/config
@@ -109,19 +110,58 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { id, phone_number_id, waba_id, access_token, verify_token, phone_number } = body
 
-    if (!access_token || !phone_number_id) {
+    if (!phone_number_id) {
       return NextResponse.json(
-        { error: 'access_token and phone_number_id are required' },
+        { error: 'phone_number_id is required' },
         { status: 400 }
       )
     }
 
-    // Verify credentials with Meta BEFORE saving
+    // When editing, load the stored secrets so a blank token field keeps them.
+    let existing: { access_token: string; verify_token: string | null } | null = null
+    if (id) {
+      const { data, error: existingError } = await supabase
+        .from('whatsapp_config')
+        .select('access_token, verify_token')
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (existingError) {
+        console.error('Error loading whatsapp_config for update:', existingError)
+        return NextResponse.json({ error: 'Failed to load configuration' }, { status: 500 })
+      }
+      if (!data) {
+        return NextResponse.json({ error: 'Configuration not found' }, { status: 404 })
+      }
+      existing = data
+    }
+
+    let accessToken: { encrypted: string; plain: string }
+    let encryptedVerifyToken: string | null
+    try {
+      accessToken = resolveAccessToken(access_token, existing?.access_token)
+      encryptedVerifyToken = resolveVerifyToken(verify_token, existing?.verify_token)
+    } catch (err) {
+      if (err instanceof TokenInputError) {
+        return NextResponse.json({ error: err.message }, { status: 400 })
+      }
+      console.error('Encryption failed:', err instanceof Error ? err.message : err)
+      return NextResponse.json(
+        {
+          error:
+            'Failed to encrypt token. Check that ENCRYPTION_KEY is a valid 64-character hex string in your environment variables.',
+        },
+        { status: 500 }
+      )
+    }
+
+    // Verify credentials with Meta BEFORE saving (with the stored token when
+    // the user didn't enter a new one)
     let phoneInfo
     try {
       phoneInfo = await verifyPhoneNumber({
         phoneNumberId: phone_number_id,
-        accessToken: access_token,
+        accessToken: accessToken.plain,
       })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unknown Meta API error'
@@ -131,26 +171,7 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
-
-    // Encrypt sensitive tokens before storing
-    let encryptedAccessToken: string
-    let encryptedVerifyToken: string | null = null
-    try {
-      encryptedAccessToken = encrypt(access_token)
-      if (verify_token) {
-        encryptedVerifyToken = encrypt(verify_token)
-      }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown encryption error'
-      console.error('Encryption failed:', message)
-      return NextResponse.json(
-        {
-          error:
-            'Failed to encrypt token. Check that ENCRYPTION_KEY is a valid 64-character hex string in your environment variables.',
-        },
-        { status: 500 }
-      )
-    }
+    const encryptedAccessToken = accessToken.encrypted
 
     const finalPhoneNumber = phone_number || phoneInfo?.display_phone_number || null
 
