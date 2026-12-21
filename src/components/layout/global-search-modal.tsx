@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPhoneForDisplay, phoneSearchDigits } from '@/lib/phone/normalize';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -76,7 +77,7 @@ export function GlobalSearchModal({ isOpen, onOpenChange }: GlobalSearchModalPro
         id: c.id,
         type: 'contact',
         title: c.name || 'Unknown Contact',
-        subtitle: `Phone: ${c.phone} ${c.company ? `| Company: ${c.company}` : ''} ${c.industry ? `| ${c.industry}` : ''}`,
+        subtitle: `Phone: ${formatPhoneForDisplay(c.phone)} ${c.company ? `| Company: ${c.company}` : ''} ${c.industry ? `| ${c.industry}` : ''}`,
         url: `/contacts/${c.id}`,
       });
     });
@@ -122,13 +123,15 @@ export function GlobalSearchModal({ isOpen, onOpenChange }: GlobalSearchModalPro
     }
     setSearching(true);
     const likeTerm = `%${val.trim()}%`;
+    const phoneDigits = phoneSearchDigits(val);
+    const phoneClause = phoneDigits ? `,phone.ilike.%${phoneDigits}%` : '';
 
     try {
       const [contactsRes, messagesRes, invoicesRes, tasksRes] = await Promise.all([
         supabase
           .from('contacts')
           .select('*')
-          .or(`name.ilike.${likeTerm},phone.ilike.${likeTerm},email.ilike.${likeTerm},company.ilike.${likeTerm},industry.ilike.${likeTerm}`)
+          .or(`name.ilike.${likeTerm},email.ilike.${likeTerm},company.ilike.${likeTerm},industry.ilike.${likeTerm}${phoneClause}`)
           .limit(4),
         supabase
           .from('messages')

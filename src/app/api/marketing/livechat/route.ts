@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { normalizePhone } from '@/lib/phone/normalize'
 import { getAIProvider } from '@/services/ai/orchestrator'
 import { searchKnowledge } from '@/services/knowledge/embeddings'
 import { contactRepo, conversationRepo, messageRepo, dealRepo, meetingRepo, quotationRepo, proposalRepo, pipelineRepo, leadScoreRepo, syncRepo, aiRouterRepo, knowledgeRepo, memoryRepo, aiDataRepo } from '@/repositories';
@@ -22,7 +23,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
     }
 
-    const { organizationId, contactId, name, email, phone, message, wantsHuman = false } = body
+    const { organizationId, contactId, name, email, phone: rawPhone, message, wantsHuman = false } = body
+    // Canonical phone; an unparseable value is treated as absent.
+    const phone = normalizePhone(rawPhone)
 
     // 1. Resolve workspace owner user_id
     let ownerId = organizationId

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { normalizePhone } from '@/lib/phone/normalize'
 
 export async function POST(request: Request) {
   // Website traffic ingestion can be public (called from website widgets without CRM auth),
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
       userId,
       contactId,
       email,
-      phone,
+      phone: rawPhone,
       name,
       urlPath,
       utmSource = 'Direct',
@@ -68,6 +69,9 @@ export async function POST(request: Request) {
     if (!ownerId) {
       return NextResponse.json({ error: 'No workspace owner resolved' }, { status: 400 })
     }
+
+    // Canonical phone; an unparseable value is treated as absent.
+    const phone = normalizePhone(rawPhone)
 
     // 2. Identify or create contact
     let finalContactId = contactId

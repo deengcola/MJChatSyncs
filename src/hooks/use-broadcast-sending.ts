@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Contact, MessageTemplate } from '@/types';
+import { normalizePhone } from '@/lib/phone/normalize';
+import { toast } from 'sonner';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';
 
@@ -221,10 +223,22 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       throw new Error('You are not signed in.');
     }
 
-    // De-duplicate by phone within the CSV (users can paste duplicates).
+    // Normalise to canonical storage form, then de-duplicate (so "082 123…"
+    // and "+27 82 123…" are one recipient and match the existing contact).
     const uniqueByPhone = new Map<string, { phone: string; name?: string }>();
+    const invalid: string[] = [];
     for (const row of csvRows) {
-      if (row.phone) uniqueByPhone.set(row.phone, row);
+      const canonical = normalizePhone(row.phone);
+      if (!canonical) {
+        if (row.phone) invalid.push(row.phone);
+        continue;
+      }
+      if (!uniqueByPhone.has(canonical)) uniqueByPhone.set(canonical, { ...row, phone: canonical });
+    }
+    if (invalid.length > 0) {
+      toast.warning(
+        `${invalid.length} CSV number${invalid.length !== 1 ? 's' : ''} skipped (not a valid phone number): ${invalid.slice(0, 5).join(', ')}${invalid.length > 5 ? '…' : ''}`,
+      );
     }
     const phones = [...uniqueByPhone.keys()];
 

@@ -40,6 +40,8 @@ import { FollowUpEngine } from '@/components/contacts/follow-up-engine';
 import { SalesCoachPanel } from '@/components/inbox/sales-coach-panel';
 import { FileCheck, Signature, Send, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { validatePhone, formatPhoneForDisplay } from '@/lib/phone/normalize';
+import { contactSaveErrorMessage } from '@/lib/contacts/save-errors';
 
 export default function ContactProfilePage() {
   const params = useParams();
@@ -142,7 +144,7 @@ export default function ContactProfilePage() {
       setEditForm({
         name: contactData.name || '',
         email: contactData.email || '',
-        phone: contactData.phone || '',
+        phone: contactData.phone ? formatPhoneForDisplay(contactData.phone) : '',
         company: contactData.company || '',
         website: contactData.website || '',
         industry: contactData.industry || '',
@@ -524,12 +526,17 @@ export default function ContactProfilePage() {
   // Save Contact General Details
   const handleSaveDetails = async (e: React.FormEvent) => {
     e.preventDefault();
+    const checkedPhone = validatePhone(editForm.phone);
+    if (!checkedPhone.ok) {
+      toast.error(checkedPhone.message);
+      return;
+    }
     const { error } = await supabase
       .from('contacts')
       .update({
         name: editForm.name.trim() || null,
         email: editForm.email.trim() || null,
-        phone: editForm.phone.trim(),
+        phone: checkedPhone.phone,
         company: editForm.company.trim() || null,
         website: editForm.website.trim() || null,
         industry: editForm.industry.trim() || null,
@@ -546,7 +553,7 @@ export default function ContactProfilePage() {
       .eq('id', contactId);
 
     if (error) {
-      toast.error('Failed to update profile details');
+      toast.error(contactSaveErrorMessage(error, 'Failed to update profile details'));
     } else {
       toast.success('Contact profile details updated');
       setIsEditing(false);
@@ -751,7 +758,7 @@ export default function ContactProfilePage() {
                     <p className="text-[10px] text-slate-500 uppercase font-extrabold">Phone Number</p>
                     <p className="font-semibold font-mono text-white flex items-center gap-1">
                       <Phone className="size-3 text-slate-400" />
-                      {contact?.phone}
+                      {formatPhoneForDisplay(contact?.phone)}
                     </p>
                   </div>
                   <div className="space-y-1">

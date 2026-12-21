@@ -3,7 +3,7 @@ import { contactRepo, conversationRepo, messageRepo, dealRepo, meetingRepo, quot
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
-import { normalizePhone, phonesMatch } from '@/lib/whatsapp/phone-utils'
+import { normalizePhone } from '@/lib/phone/normalize'
 import { verifyMetaWebhookSignature } from '@/lib/whatsapp/webhook-signature'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
@@ -465,7 +465,13 @@ async function processMessage(
   organizationId: string,
   accessToken: string
 ) {
+  // message.from is Meta's wa_id (already canonical); normalise anyway so
+  // the lookup key is identical to every other entry point.
   const senderPhone = normalizePhone(message.from)
+  if (!senderPhone) {
+    console.error('[webhook] unparseable sender phone, message skipped:', message.from)
+    return
+  }
   const contactName = contact?.profile?.name ?? ''
 
   // Find or create contact

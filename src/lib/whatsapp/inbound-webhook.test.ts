@@ -23,6 +23,8 @@ import { fakeDb } from '@/test/fake-supabase'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { syncRepo } from '@/repositories'
+import { importContacts } from '@/lib/contacts/import'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { POST } from '@/app/api/whatsapp/webhook/route'
 
 const USER_ID = '00000000-0000-4000-8000-000000000001'
@@ -131,6 +133,28 @@ describe('inbound WhatsApp webhook (Supabase only, no MongoDB)', () => {
     expect(logged.filter((m) => m.includes('MongoDB') || m.includes('syncing contact'))).toEqual([])
   })
 
+  it('attaches a message to a contact imported in local format', async () => {
+    const summary = await importContacts(
+      fakeDb as unknown as SupabaseClient,
+      USER_ID,
+      [{ line: 2, phone: '082 000 0001', name: 'Imported Customer' }],
+      'ZA',
+    )
+    expect(summary.created).toBe(1)
+    const imported = fakeDb.rows('contacts')[0]
+    expect(imported.phone).toBe(SENDER) // 27820000001, same as Meta's wa_id
+
+    const res = await POST(signedRequest(inboundPayload('wamid.local', 'Hi from WhatsApp')))
+    expect(res.status).toBe(200)
+    await vi.waitFor(() => expect(count('messages')).toBe(1))
+
+    expect(count('contacts')).toBe(1)
+    expect(fakeDb.rows('conversations')[0]).toMatchObject({ contact_id: imported.id })
+    // The imported name is kept, and no "new contact" automation fires
+    expect(fakeDb.rows('contacts')[0].name).toBe('Imported Customer')
+    expect(createdContactTriggers()).toBe(0)
+  })
+
   it('rejects unsigned webhooks without touching the database', async () => {
     const req = new Request('http://localhost/api/whatsapp/webhook', {
       method: 'POST',
@@ -144,6 +168,19 @@ describe('inbound WhatsApp webhook (Supabase only, no MongoDB)', () => {
 
 describe('SyncRepository.syncLead', () => {
   beforeEach(() => fakeDb.reset())
+
+  it('matches the same person typed in different formats', async () => {
+    const a = await syncRepo.syncLead(USER_ID, { phone: '+27 82 000 0001' })
+    const b = await syncRepo.syncLead(USER_ID, { phone: '082 000 0001' })
+    const c = await syncRepo.syncLead(USER_ID, { phone: SENDER })
+    expect([a.wasCreated, b.wasCreated, c.wasCreated]).toEqual([true, false, false])
+    expect(new Set([a.contact.id, b.contact.id, c.contact.id]).size).toBe(1)
+    expect(a.contact.phone).toBe(SENDER)
+  })
+
+  it('rejects a phone that is not a number', async () => {
+    await expect(syncRepo.syncLead(USER_ID, { phone: 'unknown' })).rejects.toThrow(/letters or symbols/)
+  })
 
   it('reports wasCreated only for the inserting call', async () => {
     const first = await syncRepo.syncLead(USER_ID, { phone: SENDER, name: 'A' })

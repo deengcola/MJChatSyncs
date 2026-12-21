@@ -147,17 +147,21 @@ class FakeQuery implements PromiseLike<Result> {
       case 'select':
         out = this.matches()
         break
-      case 'insert':
-        out = []
+      case 'insert': {
+        // Atomic like Postgres: one conflict (with the table or within the
+        // batch) rejects the whole statement.
+        const keys = new Set<string>()
         for (const row of this.payload) {
-          if (this.contactConflict(row)) {
+          const key = `${row.user_id}|${row.phone}`
+          if (this.contactConflict(row) || (this.table === 'contacts' && this.db.contactsUniqueIndex && keys.has(key))) {
             return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "contacts_user_id_phone_key"' } }
           }
-          const r = this.withDefaults(row)
-          this.db.rows(this.table).push(r)
-          out.push(r)
+          keys.add(key)
         }
+        out = this.payload.map((row) => this.withDefaults(row))
+        this.db.rows(this.table).push(...out)
         break
+      }
       case 'upsert': {
         const target = this.upsertOpts.onConflict ?? 'id'
         if (this.table === 'contacts' && target === 'user_id,phone' && !this.db.contactsUniqueIndex) {

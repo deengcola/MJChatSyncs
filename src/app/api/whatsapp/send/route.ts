@@ -271,17 +271,13 @@ export async function POST(request: Request) {
       )
     }
 
-    // If a non-original variant succeeded, update the contact so future
-    // sends go straight through. sanitizePhoneForMeta on workingPhone
-    // will yield workingPhone itself, so re-storing preserves it.
+    // A sandbox retry variant (trunk 0 added/removed) is NOT written back to
+    // contacts.phone: storage stays canonical so inbound webhooks (which
+    // carry Meta's wa_id) keep matching this contact.
     if (workingPhone !== sanitizedPhone) {
       console.log(
-        `[whatsapp/send] Auto-corrected contact phone: ${sanitizedPhone} → ${workingPhone}`
+        `[whatsapp/send] Sent via sandbox variant ${workingPhone} (contact keeps ${sanitizedPhone})`
       )
-      await supabase
-        .from('contacts')
-        .update({ phone: workingPhone })
-        .eq('id', contact.id)
     }
 
     // Insert message into DB — field names MUST match the messages schema

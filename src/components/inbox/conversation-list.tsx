@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/hooks/use-auth";
+import { formatPhoneForDisplay, phoneSearchDigits } from "@/lib/phone/normalize";
 
 interface ConversationListProps {
   activeConversationId: string | null;
@@ -202,11 +203,16 @@ export function ConversationList({
     // 5. Search Text Filter
     if (search.trim()) {
       const q = search.toLowerCase();
+      const qDigits = phoneSearchDigits(search);
       result = result.filter((c) => {
         const name = c.contact?.name?.toLowerCase() ?? "";
-        const phone = c.contact?.phone?.toLowerCase() ?? "";
+        const phone = c.contact?.phone ?? "";
         const lastMsg = c.last_message_text?.toLowerCase() ?? "";
-        return name.includes(q) || phone.includes(q) || lastMsg.includes(q);
+        return (
+          name.includes(q) ||
+          (qDigits !== null && phone.includes(qDigits)) ||
+          lastMsg.includes(q)
+        );
       });
     }
 
@@ -437,7 +443,7 @@ function ConversationItem({
   tags = [],
 }: ConversationItemProps) {
   const contact = conversation.contact;
-  const displayName = contact?.name || contact?.phone || "Unknown";
+  const displayName = contact?.name || formatPhoneForDisplay(contact?.phone) || "Unknown";
   const initials = displayName.charAt(0).toUpperCase();
 
   const handleClick = useCallback(() => {

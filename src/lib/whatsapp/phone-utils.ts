@@ -1,11 +1,14 @@
+import { normalizePhone as normalizeToCanonical } from '@/lib/phone/normalize'
+
 /**
- * Sanitize phone number for Meta WhatsApp API.
- * Meta requires digits only — no + prefix, no spaces, no dashes.
+ * Phone number for the Meta WhatsApp API: digits only, international, no "+".
+ * Uses the canonical normaliser (so a local "082…" becomes "2782…"), and
+ * falls back to stripping non-digits for anything it can't parse.
  * e.g. "+370 63949836" → "37063949836"
  */
 export function sanitizePhoneForMeta(phone: string): string {
   if (!phone) return ''
-  return phone.replace(/\D/g, '')
+  return normalizeToCanonical(phone) ?? phone.replace(/\D/g, '')
 }
 
 /**
