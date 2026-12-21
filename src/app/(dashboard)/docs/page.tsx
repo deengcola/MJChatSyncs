@@ -40,7 +40,7 @@ export default function DocumentationPage() {
         </div>
         <h1 className="text-3xl md:text-4xl font-bold text-white">How can we help?</h1>
         <p className="text-slate-400 text-lg max-w-xl mx-auto">
-          Search our knowledge base or browse categories below to find exactly what you're looking for.
+          Search our knowledge base or browse categories below to find exactly what you&apos;re looking for.
         </p>
         <div className="max-w-md mx-auto pt-4 relative px-4">
           <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />

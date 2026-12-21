@@ -46,7 +46,7 @@ export default function BookDemoPage() {
               Book a <span className="text-blue-500">Strategy Call</span>
             </h1>
             <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-              Schedule a 30-minute business audit with our automation architects. We'll map out your flows, audit your current setups, and show you how WaCRM can scale your operations.
+              Schedule a 30-minute business audit with our automation architects. We&apos;ll map out your flows, audit your current setups, and show you how WaCRM can scale your operations.
             </p>
           </div>
 

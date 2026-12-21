@@ -1,17 +1,20 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Authentication Flows', () => {
-  test('should allow user to login and redirect to dashboard', async ({ page }) => {
+// Runs without a Supabase backend (CI uses placeholder credentials),
+// so these cover the unauthenticated paths only.
+test.describe('Authentication', () => {
+  test('login page renders the sign-in form', async ({ page }) => {
     await page.goto('/login');
 
-    // Assuming login page has these fields
-    await page.fill('input[name="email"]', 'admin@example.com');
-    await page.fill('input[name="password"]', 'securepassword');
-    
-    await page.click('button[type="submit"]');
+    await expect(page.locator('#email')).toBeVisible();
+    await expect(page.locator('#password')).toBeVisible();
+    await expect(page.locator('button[type="submit"]')).toHaveText(/sign in/i);
+  });
 
-    // Expect to be redirected to dashboard
-    await expect(page).toHaveURL(/.*dashboard/);
-    await expect(page.locator('text=Admin Control Center')).toBeVisible();
+  test('unauthenticated visit to a protected page redirects to login', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator('#email')).toBeVisible();
   });
 });

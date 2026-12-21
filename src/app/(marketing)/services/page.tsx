@@ -106,7 +106,7 @@ export default function ServicesPage() {
       {/* --- WHAT WE DO --- */}
       <section className="space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white">What's Included in Managed Services</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">What&apos;s Included in Managed Services</h2>
           <p className="text-slate-400 text-xs sm:text-sm">End-to-end WhatsApp automation handled by specialists.</p>
         </div>
 
@@ -212,7 +212,7 @@ export default function ServicesPage() {
                 <div className="space-y-3.5 text-xs">
                   <div className="rounded-xl bg-slate-800/50 p-3.5 max-w-[85%] text-slate-300 space-y-2 border border-slate-800/40">
                     <p className="font-semibold text-white">Hey Ashish! 👋</p>
-                    <p>We noticed you left items in your cart. We've saved them for you!</p>
+                    <p>We noticed you left items in your cart. We&apos;ve saved them for you!</p>
                     <p className="text-[11px] text-slate-400">🛒 1x WaCRM Enterprise Plan</p>
                     <p>Use code <span className="text-blue-400 font-bold">WAC10</span> for 10% off.</p>
                   </div>
@@ -271,7 +271,7 @@ export default function ServicesPage() {
                 <div className="space-y-3.5 text-xs">
                   <div className="rounded-xl bg-slate-800/50 p-3.5 max-w-[85%] text-slate-300 space-y-2 border border-slate-800/40">
                     <p className="font-semibold text-white">Webinar starts in 15 mins! ⏰</p>
-                    <p>Hi Priya, our live training on 'Scaling with AI' is about to begin. Join the room now.</p>
+                    <p>Hi Priya, our live training on &apos;Scaling with AI&apos; is about to begin. Join the room now.</p>
                   </div>
                   {/* Interactive Button Mockup */}
                   <div className="flex gap-2 justify-end">
@@ -320,7 +320,7 @@ export default function ServicesPage() {
 
         <h3 className="text-3xl font-bold text-white">Ready to automate your WhatsApp business?</h3>
         <p className="text-slate-400 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
-          Book a strategy call with our automation architects. We'll map out your flows, audit your current setups, and show you how WaCRM can scale your operations.
+          Book a strategy call with our automation architects. We&apos;ll map out your flows, audit your current setups, and show you how WaCRM can scale your operations.
         </p>
         <div>
           <Link

@@ -83,7 +83,7 @@ export default function AiKnowledgePage() {
   // Load documents on mount
   useEffect(() => {
     fetchDocuments();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   // Poll status of processing documents
@@ -98,7 +98,7 @@ export default function AiKnowledgePage() {
     }, 4000);
 
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [documents]);
 
   async function fetchDocuments() {
@@ -517,7 +517,7 @@ export default function AiKnowledgePage() {
                   <BookOpen className="h-10 w-10 text-slate-700 mb-3" />
                   <span className="text-sm font-semibold text-slate-400">No documents ingested</span>
                   <span className="text-xs text-slate-500 mt-1 max-w-xs text-center leading-relaxed">
-                    Upload your first document or scrape a URL to build your AI's custom context.
+                    Upload your first document or scrape a URL to build your AI&apos;s custom context.
                   </span>
                 </div>
               ) : (

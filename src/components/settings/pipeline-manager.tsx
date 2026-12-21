@@ -175,7 +175,7 @@ export function PipelineManager() {
         <div className="flex flex-col items-center justify-center py-12 rounded-xl border border-dashed border-slate-800 bg-slate-900/20">
           <GitBranch className="h-10 w-10 text-slate-600 mb-4" />
           <p className="text-sm font-medium text-white">No pipelines found</p>
-          <p className="text-xs text-slate-500 mt-1 mb-4">You haven't created any sales pipelines yet.</p>
+          <p className="text-xs text-slate-500 mt-1 mb-4">You haven&apos;t created any sales pipelines yet.</p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={() => setNewPipelineOpen(true)} className="border-slate-700 text-slate-300">
               Create your first pipeline

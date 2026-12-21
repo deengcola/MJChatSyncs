@@ -507,7 +507,7 @@ export function WhatsAppConfig() {
               </div>
               {selectedConfigId && !tokenEdited && (
                 <p className="text-[10px] text-slate-500">
-                  Access Token is securely masked. Re-enter a token only to update this line's authentication.
+                  Access Token is securely masked. Re-enter a token only to update this line&apos;s authentication.
                 </p>
               )}
             </div>

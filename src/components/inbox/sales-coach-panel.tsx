@@ -199,7 +199,7 @@ export function SalesCoachPanel({ contactId, className, onActionTrigger }: Sales
                 <div>
                   <h4 className="font-bold text-[10px] text-slate-450 uppercase tracking-wider mb-1">Live Sales Strategy:</h4>
                   <p className="text-slate-300 bg-slate-900/30 border border-slate-850 p-2 rounded-lg italic">
-                    "{salesInsights}"
+                    &quot;{salesInsights}&quot;
                   </p>
                 </div>
                 <div>

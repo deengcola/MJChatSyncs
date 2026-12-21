@@ -26,7 +26,7 @@ export default function RefundPage() {
             <ul className="list-disc list-inside pl-4 space-y-1 text-xs text-slate-500">
               <li>Refunds do not apply to subsequent renewal payments (monthly or annual).</li>
               <li>Any conversation charges billed directly by Meta (Facebook) are non-refundable through MJChatSyncs.</li>
-              <li>Accounts suspended due to violations of Meta's WhatsApp Spam Policies are not eligible for a refund.</li>
+              <li>Accounts suspended due to violations of Meta&apos;s WhatsApp Spam Policies are not eligible for a refund.</li>
             </ul>
           </div>
 

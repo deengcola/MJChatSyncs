@@ -201,7 +201,7 @@ export default function SegmentsPage() {
             </div>
             {/* Future iteration: Build dynamic query builder here */}
             <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700 text-xs text-slate-400">
-              <span className="text-primary font-medium">Coming Soon:</span> Visual Filter Builder will be added here to let you define rules like "Tag is VIP" or "Deal value &gt; 1000". For now, this creates an empty placeholder segment.
+              <span className="text-primary font-medium">Coming Soon:</span> Visual Filter Builder will be added here to let you define rules like &quot;Tag is VIP&quot; or &quot;Deal value &gt; 1000&quot;. For now, this creates an empty placeholder segment.
             </div>
           </div>
           <DialogFooter className="bg-slate-900/50 border-slate-700">
