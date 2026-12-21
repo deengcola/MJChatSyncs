@@ -8,6 +8,7 @@
  * - Full execution logging
  */
 
+import { normalizePhone } from '@/lib/phone/normalize'
 import type {
   Workflow,
   WorkflowNode,
@@ -502,9 +503,14 @@ async function executeAction(
 
     case 'update_contact': {
       if (!ctx.contact_id) return { success: false, detail: 'No contact_id' }
-      const updates = Object.fromEntries(
+      const updates: Record<string, unknown> = Object.fromEntries(
         Object.entries(cfg).filter(([k]) => !['action'].includes(k))
       )
+      if ('phone' in updates) {
+        const canonical = normalizePhone(String(updates.phone ?? ''))
+        if (!canonical) return { success: false, detail: `Invalid phone number: ${String(updates.phone)}` }
+        updates.phone = canonical
+      }
       await db.from('contacts').update(updates).eq('id', ctx.contact_id)
       return { success: true, detail: `Contact updated` }
     }

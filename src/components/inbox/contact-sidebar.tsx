@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPhoneForDisplay } from "@/lib/phone/normalize";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -370,7 +371,7 @@ export function ContactSidebar({ contact, onContactUpdate }: ContactSidebarProps
     );
   }
 
-  const displayName = contact.name || contact.phone;
+  const displayName = contact.name || formatPhoneForDisplay(contact.phone);
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
@@ -405,7 +406,7 @@ export function ContactSidebar({ contact, onContactUpdate }: ContactSidebarProps
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-slate-350 transition-colors hover:bg-slate-800"
             >
               <Phone className="h-4 w-4 text-slate-500" />
-              <span className="flex-1 text-left">{contact.phone}</span>
+              <span className="flex-1 text-left">{formatPhoneForDisplay(contact.phone)}</span>
               {copied ? (
                 <Check className="h-3 w-3 text-primary" />
               ) : (

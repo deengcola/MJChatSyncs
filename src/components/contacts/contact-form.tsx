@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
+import { validatePhone, formatPhoneForDisplay } from '@/lib/phone/normalize';
+import { contactSaveErrorMessage } from '@/lib/contacts/save-errors';
 
 interface ContactFormProps {
   open: boolean;
@@ -49,7 +51,7 @@ export function ContactForm({
   useEffect(() => {
     if (open) {
       setName(contact?.name ?? '');
-      setPhone(contact?.phone ?? '');
+      setPhone(contact?.phone ? formatPhoneForDisplay(contact.phone) : '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
@@ -78,8 +80,9 @@ export function ContactForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    if (!phone.trim()) {
-      toast.error('Phone number is required');
+    const checkedPhone = validatePhone(phone);
+    if (!checkedPhone.ok) {
+      toast.error(checkedPhone.message);
       return;
     }
 
@@ -99,7 +102,7 @@ export function ContactForm({
           .from('contacts')
           .update({
             name: name.trim() || null,
-            phone: phone.trim(),
+            phone: checkedPhone.phone,
             email: email.trim() || null,
             company: company.trim() || null,
             updated_at: new Date().toISOString(),
@@ -112,7 +115,7 @@ export function ContactForm({
           .insert({
             user_id: user.id,
             name: name.trim() || null,
-            phone: phone.trim(),
+            phone: checkedPhone.phone,
             email: email.trim() || null,
             company: company.trim() || null,
           })
@@ -145,8 +148,7 @@ export function ContactForm({
       onOpenChange(false);
       onSaved();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to save contact';
-      toast.error(message);
+      toast.error(contactSaveErrorMessage(err, 'Failed to save contact'));
     } finally {
       setSaving(false);
     }

@@ -45,6 +45,7 @@ import {
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
+import { formatPhoneForDisplay, phoneSearchDigits } from '@/lib/phone/normalize';
 
 const PAGE_SIZE = 25;
 
@@ -239,7 +240,10 @@ export default function ContactsPage() {
 
     if (search.trim()) {
       const term = `%${search.trim()}%`;
-      query = query.or(`name.ilike.${term},phone.ilike.${term},email.ilike.${term}`);
+      // Phones are stored as canonical digits, so match on the query's digits.
+      const digits = phoneSearchDigits(search);
+      const phoneClause = digits ? `,phone.ilike.%${digits}%` : '';
+      query = query.or(`name.ilike.${term},email.ilike.${term}${phoneClause}`);
     }
 
     const { data, count, error } = await query;
@@ -468,7 +472,7 @@ export default function ContactsPage() {
                     {contact.name || <span className="text-slate-500 italic">Unnamed</span>}
                   </TableCell>
                   <TableCell className="text-slate-300 font-mono text-xs">
-                    {contact.phone}
+                    {formatPhoneForDisplay(contact.phone)}
                   </TableCell>
                   <TableCell className="text-slate-400 hidden md:table-cell text-sm">
                     {contact.email || <span className="text-slate-600">-</span>}

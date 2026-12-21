@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPhoneForDisplay } from '@/lib/phone/normalize';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -488,7 +489,7 @@ export default function BroadcastDetailPage() {
                         {recipient.contact?.name ?? 'Unknown'}
                       </TableCell>
                       <TableCell className="text-slate-300">
-                        {recipient.contact?.phone ?? '-'}
+                        {recipient.contact?.phone ? formatPhoneForDisplay(recipient.contact.phone) : '-'}
                       </TableCell>
                       <TableCell>
                         <span

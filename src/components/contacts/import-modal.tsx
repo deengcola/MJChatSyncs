@@ -12,7 +12,14 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Upload, FileText, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Upload, FileText, Loader2, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import {
+  importContacts,
+  parseContactsCsv,
+  prepareImport,
+  type ImportRow,
+  type ImportSummary,
+} from '@/lib/contacts/import';
 
 interface ImportModalProps {
   open: boolean;
@@ -20,71 +27,14 @@ interface ImportModalProps {
   onImported: () => void;
 }
 
-interface ParsedRow {
-  phone: string;
-  name?: string;
-  email?: string;
-  company?: string;
-}
-
-function parseCSV(text: string): ParsedRow[] {
-  const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-
-  const headerLine = lines[0];
-  const headers = headerLine.split(',').map((h) => h.trim().toLowerCase().replace(/["']/g, ''));
-
-  const phoneIdx = headers.indexOf('phone');
-  if (phoneIdx === -1) return [];
-
-  const nameIdx = headers.indexOf('name');
-  const emailIdx = headers.indexOf('email');
-  const companyIdx = headers.indexOf('company');
-
-  const rows: ParsedRow[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-
-    // Simple CSV parse (handles quoted fields)
-    const values: string[] = [];
-    let current = '';
-    let inQuotes = false;
-    for (const char of line) {
-      if (char === '"') {
-        inQuotes = !inQuotes;
-      } else if (char === ',' && !inQuotes) {
-        values.push(current.trim());
-        current = '';
-      } else {
-        current += char;
-      }
-    }
-    values.push(current.trim());
-
-    const phone = values[phoneIdx]?.replace(/["']/g, '').trim();
-    if (!phone) continue;
-
-    rows.push({
-      phone,
-      name: nameIdx >= 0 ? values[nameIdx]?.replace(/["']/g, '').trim() || undefined : undefined,
-      email: emailIdx >= 0 ? values[emailIdx]?.replace(/["']/g, '').trim() || undefined : undefined,
-      company:
-        companyIdx >= 0 ? values[companyIdx]?.replace(/["']/g, '').trim() || undefined : undefined,
-    });
-  }
-
-  return rows;
-}
-
 export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps) {
   const supabase = createClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
-  const [parsedRows, setParsedRows] = useState<ParsedRow[]>([]);
+  const [parsedRows, setParsedRows] = useState<ImportRow[]>([]);
   const [importing, setImporting] = useState(false);
-  const [result, setResult] = useState<{ imported: number; failed: number } | null>(null);
+  const [result, setResult] = useState<ImportSummary | null>(null);
 
   function reset() {
     setFile(null);
@@ -106,10 +56,10 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
     setResult(null);
 
     const text = await selected.text();
-    const rows = parseCSV(text);
+    const { rows, error } = parseContactsCsv(text);
 
-    if (rows.length === 0) {
-      toast.error('No valid rows found. Ensure CSV has a "phone" column header.');
+    if (error || rows.length === 0) {
+      toast.error(error ?? 'No rows found in the CSV.');
       setParsedRows([]);
       return;
     }
@@ -128,48 +78,16 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
       const user = session?.user;
       if (!user) throw new Error('Not authenticated');
 
-      let imported = 0;
-      let failed = 0;
+      const summary = await importContacts(supabase, user.id, parsedRows);
+      setResult(summary);
 
-      // Batch insert in chunks of 50
-      const chunkSize = 50;
-      for (let i = 0; i < parsedRows.length; i += chunkSize) {
-        const chunk = parsedRows.slice(i, i + chunkSize);
-        const rows = chunk.map((row) => ({
-          user_id: user.id,
-          phone: row.phone,
-          name: row.name || null,
-          email: row.email || null,
-          company: row.company || null,
-        }));
-
-        const { data, error } = await supabase
-          .from('contacts')
-          .insert(rows)
-          .select('id');
-
-        if (error) {
-          // Try individual inserts for this chunk
-          for (const row of rows) {
-            const { error: singleErr } = await supabase.from('contacts').insert(row);
-            if (singleErr) {
-              failed++;
-            } else {
-              imported++;
-            }
-          }
-        } else {
-          imported += data?.length ?? chunk.length;
-        }
-      }
-
-      setResult({ imported, failed });
-      if (imported > 0) {
-        toast.success(`${imported} contact${imported !== 1 ? 's' : ''} imported`);
+      const saved = summary.created + summary.updated;
+      if (saved > 0) {
+        toast.success(`${summary.created} created, ${summary.updated} updated`);
         onImported();
       }
-      if (failed > 0) {
-        toast.error(`${failed} contact${failed !== 1 ? 's' : ''} failed to import`);
+      if (summary.skipped.length > 0) {
+        toast.error(`${summary.skipped.length} row${summary.skipped.length !== 1 ? 's' : ''} skipped`);
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Import failed';
@@ -178,6 +96,9 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
       setImporting(false);
     }
   }
+
+  // Validation preview before anything is written.
+  const check = parsedRows.length > 0 ? prepareImport(parsedRows) : null;
 
   const preview = parsedRows.slice(0, 5);
 
@@ -246,7 +167,7 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
                   <tbody>
                     {preview.map((row, i) => (
                       <tr key={i} className="border-t border-slate-700/50">
-                        <td className="px-3 py-1.5 text-slate-300">{row.phone}</td>
+                        <td className="px-3 py-1.5 text-slate-300">{row.phone || '-'}</td>
                         <td className="px-3 py-1.5 text-slate-300">{row.name || '-'}</td>
                         <td className="px-3 py-1.5 text-slate-300">{row.email || '-'}</td>
                         <td className="px-3 py-1.5 text-slate-300">{row.company || '-'}</td>
@@ -260,6 +181,12 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
                   ...and {parsedRows.length - 5} more rows
                 </p>
               )}
+              {check && check.skipped.length > 0 && (
+                <p className="text-xs text-amber-400">
+                  {check.skipped.length} row{check.skipped.length !== 1 ? 's' : ''} will be skipped
+                  (invalid or repeated phone number). Details appear after the import.
+                </p>
+              )}
             </div>
           )}
 
@@ -267,20 +194,49 @@ export function ImportModal({ open, onOpenChange, onImported }: ImportModalProps
           {result && (
             <div className="rounded-lg border border-slate-700 p-4 space-y-2">
               <p className="text-sm font-medium text-white">Import Complete</p>
-              <div className="flex items-center gap-4">
-                {result.imported > 0 && (
+              <div className="flex flex-wrap items-center gap-4">
+                {result.created > 0 && (
                   <div className="flex items-center gap-1.5 text-primary text-sm">
                     <CheckCircle className="size-4" />
-                    {result.imported} imported
+                    {result.created} created
                   </div>
                 )}
-                {result.failed > 0 && (
+                {result.updated + result.unchanged > 0 && (
+                  <div className="flex items-center gap-1.5 text-sky-400 text-sm">
+                    <RefreshCw className="size-4" />
+                    {result.updated + result.unchanged} matched existing contacts
+                    {result.updated > 0 ? ` (${result.updated} updated)` : ''}
+                  </div>
+                )}
+                {result.skipped.length > 0 && (
                   <div className="flex items-center gap-1.5 text-red-400 text-sm">
                     <XCircle className="size-4" />
-                    {result.failed} failed
+                    {result.skipped.length} skipped
                   </div>
                 )}
               </div>
+              {result.skipped.length > 0 && (
+                <div className="max-h-40 overflow-y-auto rounded border border-slate-700/60">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="bg-slate-800">
+                        <th className="px-2 py-1 text-left text-slate-400 font-medium">Line</th>
+                        <th className="px-2 py-1 text-left text-slate-400 font-medium">Phone</th>
+                        <th className="px-2 py-1 text-left text-slate-400 font-medium">Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.skipped.map((s) => (
+                        <tr key={`${s.line}-${s.phone}`} className="border-t border-slate-700/50">
+                          <td className="px-2 py-1 text-slate-400">{s.line}</td>
+                          <td className="px-2 py-1 text-slate-300">{s.phone || '(empty)'}</td>
+                          <td className="px-2 py-1 text-slate-300">{s.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
         </div>

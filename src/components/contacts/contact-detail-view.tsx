@@ -33,6 +33,8 @@ import {
   X,
   DollarSign,
 } from 'lucide-react';
+import { validatePhone, formatPhoneForDisplay } from '@/lib/phone/normalize';
+import { contactSaveErrorMessage } from '@/lib/contacts/save-errors';
 
 interface ContactDetailViewProps {
   open: boolean;
@@ -94,7 +96,7 @@ export function ContactDetailView({
     if (data) {
       setContact(data);
       setEditName(data.name ?? '');
-      setEditPhone(data.phone);
+      setEditPhone(formatPhoneForDisplay(data.phone));
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
     }
@@ -182,8 +184,10 @@ export function ContactDetailView({
   }
 
   async function saveDetails() {
-    if (!contactId || !editPhone.trim()) {
-      toast.error('Phone number is required');
+    if (!contactId) return;
+    const checkedPhone = validatePhone(editPhone);
+    if (!checkedPhone.ok) {
+      toast.error(checkedPhone.message);
       return;
     }
 
@@ -192,7 +196,7 @@ export function ContactDetailView({
       .from('contacts')
       .update({
         name: editName.trim() || null,
-        phone: editPhone.trim(),
+        phone: checkedPhone.phone,
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
         updated_at: new Date().toISOString(),
@@ -200,7 +204,7 @@ export function ContactDetailView({
       .eq('id', contactId);
 
     if (error) {
-      toast.error('Failed to update contact');
+      toast.error(contactSaveErrorMessage(error, 'Failed to update contact'));
     } else {
       toast.success('Contact updated');
       fetchContact();
@@ -368,7 +372,7 @@ export function ContactDetailView({
                       className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
                     >
                       <Phone className="size-3" />
-                      {contact.phone}
+                      {formatPhoneForDisplay(contact.phone)}
                       {copiedPhone ? (
                         <Check className="size-3 text-primary" />
                       ) : (
