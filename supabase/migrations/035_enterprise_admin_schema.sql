@@ -338,18 +338,24 @@ ALTER TABLE public.prompt_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.prompt_versions ENABLE ROW LEVEL SECURITY;
 
 -- Roles: visible to all authenticated, editable by admins only
-CREATE POLICY IF NOT EXISTS "crm_roles_read" ON public.crm_roles FOR SELECT TO authenticated USING (true);
-CREATE POLICY IF NOT EXISTS "crm_permissions_read" ON public.crm_permissions FOR SELECT TO authenticated USING (true);
-CREATE POLICY IF NOT EXISTS "role_permissions_read" ON public.role_permissions FOR SELECT TO authenticated USING (true);
-CREATE POLICY IF NOT EXISTS "user_roles_read" ON public.user_roles FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "crm_roles_read" ON public.crm_roles;
+CREATE POLICY "crm_roles_read" ON public.crm_roles FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "crm_permissions_read" ON public.crm_permissions;
+CREATE POLICY "crm_permissions_read" ON public.crm_permissions FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "role_permissions_read" ON public.role_permissions;
+CREATE POLICY "role_permissions_read" ON public.role_permissions FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "user_roles_read" ON public.user_roles;
+CREATE POLICY "user_roles_read" ON public.user_roles FOR SELECT TO authenticated USING (user_id = auth.uid());
 
 -- User-scoped tables
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['organization_settings','ai_provider_config','security_policies','api_keys','system_health_snapshots','backup_records','admin_notifications','prompt_templates'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_owner" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_owner" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_owner" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 
-CREATE POLICY IF NOT EXISTS "prompt_versions_owner" ON public.prompt_versions FOR ALL USING (
+DROP POLICY IF EXISTS "prompt_versions_owner" ON public.prompt_versions;
+CREATE POLICY "prompt_versions_owner" ON public.prompt_versions FOR ALL USING (
   EXISTS (SELECT 1 FROM public.prompt_templates pt WHERE pt.id = prompt_id AND pt.user_id = auth.uid())
 );

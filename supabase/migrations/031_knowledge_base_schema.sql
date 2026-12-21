@@ -170,16 +170,18 @@ ALTER TABLE knowledge_search_logs ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['knowledge_categories','knowledge_articles','contact_memories','conversation_summaries','ai_sessions','knowledge_search_logs'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user_policy" ON %s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 
-CREATE POLICY IF NOT EXISTS "kb_article_versions_policy" ON knowledge_article_versions FOR ALL USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "kb_article_versions_policy" ON knowledge_article_versions;
+CREATE POLICY "kb_article_versions_policy" ON knowledge_article_versions FOR ALL USING (user_id = auth.uid());
 
 -- ─── Default Categories ──────────────────────────────────
 
 INSERT INTO knowledge_categories (id, user_id, name, slug, description, icon, color)
-SELECT gen_random_uuid(), id, name, slug, desc, icon, color
+SELECT gen_random_uuid(), id, name, slug, descr, icon, color
 FROM auth.users, (VALUES
   ('Products & Services', 'products-services', 'Information about our services', 'Package', '#6366f1'),
   ('Pricing & Billing', 'pricing-billing', 'Pricing, payment, and billing FAQs', 'DollarSign', '#10b981'),
@@ -187,5 +189,5 @@ FROM auth.users, (VALUES
   ('GST & Tax', 'gst-tax', 'GST filing and tax guidance', 'FileText', '#ef4444'),
   ('Company Policies', 'company-policies', 'Terms, refunds, and policies', 'Shield', '#8b5cf6'),
   ('Getting Started', 'getting-started', 'Onboarding and setup guides', 'Rocket', '#06b6d4')
-) AS cats(name, slug, desc, icon, color)
+) AS cats(name, slug, descr, icon, color)
 ON CONFLICT (user_id, slug) DO NOTHING;

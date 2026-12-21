@@ -10,6 +10,23 @@
 -- Visual canvas nodes (trigger / condition / decision /
 -- delay / loop / approval / action / webhook / ai / end)
 -- ============================================================
+-- 027 created workflow_approvals, workflow_schedules and workflow_templates
+-- without user_id; this migration (and the app code) uses a different shape.
+-- CREATE TABLE IF NOT EXISTS would keep the 027 tables and the policies below
+-- would fail on the missing column. Replace only the 027-shaped tables.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['workflow_approvals', 'workflow_schedules', 'workflow_templates'] LOOP
+    IF to_regclass('public.' || t) IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = t AND column_name = 'user_id'
+    ) THEN
+      EXECUTE format('DROP TABLE public.%I CASCADE', t);
+    END IF;
+  END LOOP;
+END $$;
+
 CREATE TABLE IF NOT EXISTS public.workflow_nodes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   workflow_id UUID NOT NULL REFERENCES public.workflows(id) ON DELETE CASCADE,

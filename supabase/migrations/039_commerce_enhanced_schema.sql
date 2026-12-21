@@ -6,6 +6,27 @@
 
 -- ─── Extend existing products table ─────────────────────────
 
+-- No earlier migration creates commerce_products (015 creates "products"),
+-- but the products API uses it. Create the base table before extending it.
+CREATE TABLE IF NOT EXISTS public.commerce_products (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  description TEXT,
+  price NUMERIC(10,2) NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'INR',
+  image_url TEXT,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_commerce_products_user ON public.commerce_products(user_id);
+ALTER TABLE public.commerce_products ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "commerce_products_owner" ON public.commerce_products;
+CREATE POLICY "commerce_products_owner" ON public.commerce_products
+  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+
 ALTER TABLE public.commerce_products
   ADD COLUMN IF NOT EXISTS sku TEXT,
   ADD COLUMN IF NOT EXISTS barcode TEXT,
@@ -152,6 +173,7 @@ ALTER TABLE public.commerce_carts ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['product_categories','whatsapp_catalogs','commerce_orders','commerce_order_items','commerce_carts'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;

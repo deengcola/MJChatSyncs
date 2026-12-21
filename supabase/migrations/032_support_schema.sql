@@ -149,7 +149,8 @@ ALTER TABLE canned_responses ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['sla_policies','support_tickets','ticket_comments','ticket_escalations','canned_responses'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user_policy" ON %s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user_policy" ON %s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
 

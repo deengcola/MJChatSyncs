@@ -106,6 +106,7 @@ ALTER TABLE public.calendar_integrations ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['meetings','meeting_attendees','meeting_action_items','calendar_integrations'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;

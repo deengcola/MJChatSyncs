@@ -104,6 +104,7 @@ ALTER TABLE public.agent_sessions ENABLE ROW LEVEL SECURITY;
 
 DO $$ DECLARE tbl text; BEGIN
   FOREACH tbl IN ARRAY ARRAY['ai_agents','agent_intents','agent_training_data','agent_sessions'] LOOP
-    EXECUTE format('CREATE POLICY IF NOT EXISTS "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "%s_user" ON public.%s', tbl, tbl);
+    EXECUTE format('CREATE POLICY "%s_user" ON public.%s FOR ALL USING (user_id = auth.uid())', tbl, tbl);
   END LOOP;
 END $$;
