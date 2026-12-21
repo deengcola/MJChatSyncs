@@ -14,7 +14,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState("");
-  const [countryCode, setCountryCode] = useState("+91");
+  const [countryCode, setCountryCode] = useState("+27");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -30,7 +30,7 @@ export default function SignupPage() {
     }
 
     setLoading(true);
-    const fullPhoneNumber = `${countryCode}${phone.replace(/\D/g, "")}`;
+    const fullPhoneNumber = `${countryCode}${phone.replace(/\D/g, "").replace(/^0+/, "")}`;
 
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -250,6 +250,7 @@ export default function SignupPage() {
                         onChange={(e) => setCountryCode(e.target.value)}
                         className="h-11 px-3 border border-slate-900 bg-slate-950/60 text-slate-200 text-xs rounded-lg focus:outline-none focus:border-blue-500 appearance-none cursor-pointer flex items-center pr-8"
                       >
+                        <option value="+27">🇿🇦 +27</option>
                         <option value="+91">🇮🇳 +91</option>
                         <option value="+1">🇺🇸 +1</option>
                         <option value="+44">🇬🇧 +44</option>
